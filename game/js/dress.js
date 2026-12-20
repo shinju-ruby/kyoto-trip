@@ -1,0 +1,22 @@
+'use strict';
+// 選角色：第一次進遊戲時自動打開，之後可以從「選單 → 換造型」再改。存在 S.me
+const SKINS=[0xf3d3b8,0xe8bd98,0xcf9c74,0x9c6b4a],HAIRC=[0x43322c,0x6b4630,0xa8744a,0xb0aaa6],CLO=[['酒紅',0x8a2f33],['駝色',0xb08a5c],['深藍',0x2b3a5c],['墨綠',0x3d5a48],['米白',0xe4dccb],['黑色',0x2a2b30],['粉紅',0xcf8f9b],['灰藍',0x7f97a8]];
+const HAIRS={f:[['long','長髮'],['bob','短鮑伯'],['pony','馬尾'],['bun','丸子頭']],m:[['short','短髮'],['part','旁分'],['curl','微捲'],['bald','光頭']]};
+const WEARS=[['down','羽絨外套'],['coat','長大衣'],['duffle','牛角釦外套'],['kimono','和服']];
+const DEF={f:{sex:'f',hair:'long',skin:0,hc:0,wear:'coat',c:1,bottom:'pants',scarf:4,beanie:-1,glasses:0},m:{sex:'m',hair:'short',skin:0,hc:0,wear:'down',c:2,bottom:'pants',scarf:0,beanie:-1,glasses:0}};
+const lookOf=d=>({sex:d.sex,hair:d.hair,skin:SKINS[d.skin],hc:HAIRC[d.hc],wear:d.wear,c:CLO[d.c][1],c2:d.wear=='kimono'?(d.sex=='f'?K.gold:0x3a3a42):K.dark,bottom:d.wear=='kimono'?'pants':d.bottom,pants:d.bottom=='skirt'?0x5a4a4a:0x2c3345,scarf:d.scarf>=0?CLO[d.scarf][1]:null,beanie:d.beanie>=0?CLO[d.beanie][1]:null,glasses:d.glasses,glove:0x6a4c40,me:1,haori:d.wear=='kimono'?_mix(CLO[d.c][1],0x101018,.45):0});
+function setMe(){const g=ME&&ME.g;if(g){scene.remove(g);g.traverse(o=>{if(o.geometry&&!o.userData.keep)o.geometry.dispose()})}ME=person(lookOf(S.me||DEF.f));scene.add(ME.g)}
+let DR=null; // 正在選角色時的暫存 {d,spin,done}
+function dressUp(first){closeP();DR={old:S.me&&{...S.me},d:S.me?{...S.me}:{...DEF.f},at:[me.x,me.z,me.yaw],first};S.me=DR.d;if(CUR!='town'||first)if(CUR!='town')load('town');busy=true;me.path=null;me.x=0;me.z=17;me.y=0;me.yaw=0;cam.yaw=Math.PI;$('act').hidden=true;hud();setMe();dressDraw();camera.userData.snap=1}
+const seg=(k,l,v)=>l.map(([a,t])=>`<button data-k="${k}" data-v="${a}" aria-pressed="${a==v}">${t}</button>`).join('');
+const sw=(k,l,v,none)=>(none?`<button data-k="${k}" data-v="-1" aria-pressed="${v<0}">不戴</button>`:'')+l.map((c,i)=>`<button class="sw" data-k="${k}" data-v="${i}" aria-pressed="${i==v}" aria-label="${c[0]}" title="${c[0]}" style="--c:#${new T.Color(c[1]).getHexString()}"></button>`).join('');
+function dressDraw(){const d=DR.d,nm=(a,n)=>a.map((c,i)=>[n[i],c]),R0=(t,h)=>`<div class="r"><span>${t}</span><div>${h}</div></div>`,top=$('dress').querySelector('.rs'),y=top?top.scrollTop:0,k=d.wear=='kimono';
+  $('dress').innerHTML=`<h2>${DR.first?'選一個自己':'換造型'}</h2><p>二月的京都只有幾度，穿暖一點再出門。</p><div class="rs">${R0('角色',seg('sex',[['f','女生'],['m','男生']],d.sex))}${R0('服裝',seg('wear',WEARS,d.wear))}${R0('衣服顏色',sw('c',CLO,d.c))}${k?'':R0('下身',seg('bottom',[['pants','長褲'],['skirt','裙子']],d.bottom))}${R0('髮型',seg('hair',HAIRS[d.sex],d.hair))}${d.hair=='bald'?'':R0('髮色',sw('hc',nm(HAIRC,['黑色','深棕','淺棕','灰色']),d.hc))}${R0('膚色',sw('skin',nm(SKINS,['白皙','自然','小麥','深色']),d.skin))}${R0('圍巾',sw('scarf',CLO,d.scarf,1))}${R0('毛帽',sw('beanie',CLO,d.beanie,1))}${R0('眼鏡',seg('glasses',[[0,'不戴'],[1,'戴']],d.glasses))}</div><div class="go"><button class="plain" data-turn="1">轉身</button><button class="plain" data-rnd="1">隨機</button><button class="main" data-ok="1">${DR.first?'就這樣出發':'換好了'}</button></div>`;
+  $('dress').querySelector('.rs').scrollTop=y;$('dress').hidden=false;const tall=innerHeight>innerWidth;/* 鏡頭：直向時人在上半部，橫向時人在左邊 */cine=tall?[0,1.3,20.4,0,.3,17]:[.78,1.2,19.75,.78,.84,17]}
+function dressInput(){$('dress').onclick=e=>{const b=e.target.closest('button');if(!b||!DR)return;SFX.tap();const d=DR.d,t=b.dataset;
+    if(t.turn){me.yaw+=Math.PI/4*3;return}
+    if(t.rnd){const r=n=>Math.random()*n|0;d.sex=r(2)?'f':'m';d.hair=HAIRS[d.sex][r(d.sex=='m'?3:4)][0];d.wear=WEARS[r(4)][0];d.c=r(8);d.hc=r(3);d.skin=r(4);d.scarf=r(9)-1;d.beanie=r(3)?-1:r(8);d.glasses=r(4)?0:1;d.bottom=d.sex=='f'&&r(2)?'skirt':'pants'}
+    else if(t.ok){save();$('dress').hidden=true;const o=DR;DR=null;busy=false;cine=null;if(o.first){me.x=0;me.z=31;me.yaw=Math.PI;cam.yaw=0;fx.x=-.9;fx.z=31.4;koto(294,.1);koto(440,.1,.12);koto(587,.1,.24)}else{[me.x,me.z]=CUR=='town'?[0,17]:o.at}camera.userData.snap=1;hud();return}
+    else if(t.k){const v=['sex','wear','bottom','hair'].includes(t.k)?t.v:+t.v;if(t.k=='sex'&&v!=d.sex){d.sex=v;d.hair=HAIRS[v][0][0];if(v=='m'&&d.bottom=='skirt')d.bottom='pants'}else d[t.k]=v}
+    setMe();dressDraw()};
+  let g=null;const c=$('c');c.addEventListener('pointerdown',e=>{if(DR)g=e.clientX});c.addEventListener('pointermove',e=>{if(DR&&g!=null){me.yaw+=(e.clientX-g)*.012;g=e.clientX}});for(const k of['pointerup','pointercancel'])c.addEventListener(k,()=>g=null)}

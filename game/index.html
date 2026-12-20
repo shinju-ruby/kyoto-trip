@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>京都散步帖</title>
+<meta name="claude:search" content="A 3D walking game set in a snowy February Kyoto, in Traditional Chinese with Japanese dialogue. The player designs a character, strolls a small town, talks to people, then follows a one-day World Heritage route from Kiyomizu-dera to Kinkaku-ji, answering half travel-Japanese and half culture questions to collect six goshuin stamps. A class mode lets a teacher pick any question. Language adventure, virtual tour or role-play game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@900&family=Shippori+Mincho:wght@800&display=swap">
+<style>
+:root{--paper:#fbf4e4;--ink:#1f2a44;--soft:#5c6070;--shu:#b93626;--sand:#efdfb9;--line:#1f2a44;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:#cfe0d8;color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+[lang=ja]{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
+button,a.plain{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:6px;touch-action:manipulation;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #3f7a8c;outline-offset:2px}
+.main{background:var(--shu);color:#fff;font-weight:700;padding:9px 24px;box-shadow:0 3px 0 #7c2016}.main:active{transform:translateY(2px);box-shadow:0 1px 0 #7c2016}
+.plain{display:inline-flex;align-items:center;justify-content:center;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);padding:7px 15px}.plain:hover{background:var(--sand)}
+h1,h2,h3{font-family:"Noto Serif TC","Shippori Mincho",serif;font-weight:900;margin:0;line-height:1.2}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;filter:saturate(1.16) contrast(1.05) brightness(1.03)}
+#title{position:fixed;inset:0;display:flex;gap:26px;align-items:flex-start;padding:calc(max(5vh,20px) + var(--t)) max(5vw,20px) 0;pointer-events:none}#title>*{pointer-events:auto}
+#title h1{flex:none;writing-mode:vertical-rl;background:var(--shu);color:#fff6e4;font-size:clamp(46px,9.6vh,88px);letter-spacing:.06em;padding:.36em .2em .3em;box-shadow:inset 0 0 0 5px var(--shu),inset 0 0 0 7px #fff6e4,0 10px 26px #1f2a4433}
+#title div{background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:6px;padding:18px 20px 20px;width:min(21em,100%)}
+#title p{margin:0 0 14px}#title small{display:block;margin-top:14px;font-size:14px;color:var(--soft)}#title .main{font-size:19px;padding:12px 30px}
+#hud{position:fixed;top:calc(12px + var(--t));left:calc(12px + var(--l));right:calc(12px + var(--r));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}#hud>*{pointer-events:auto}
+#goal{background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:6px;padding:9px 15px;max-width:min(25em,56vw)}#goal b{display:block;font-size:17px}#goal span{font-size:14px;color:var(--soft)}
+#hud nav{display:flex;gap:8px;flex:none}
+#mini{position:fixed;right:calc(14px + var(--r));top:calc(72px + var(--t));width:150px;height:150px;padding:0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px var(--line)}#mini canvas{width:100%;height:100%;display:block}
+#act{position:fixed;left:50%;bottom:calc(max(6vh,28px) + var(--b));transform:translateX(-50%);font-size:18px;white-space:nowrap;padding:12px 28px}
+#joy{position:fixed;left:calc(22px + var(--l));bottom:calc(28px + var(--b));width:116px;height:116px;border-radius:50%;background:#fbf4e480;box-shadow:inset 0 0 0 2px var(--paper);touch-action:none}#joy i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}
+#talk{position:fixed;left:50%;bottom:calc(12px + var(--b));transform:translateX(-50%);width:min(780px,calc(100% - 24px));max-height:62%;overflow-y:auto;touch-action:pan-y;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:8px;padding:14px 20px 18px}
+#who{font-weight:700;color:var(--shu);padding-right:52px}#quit{position:absolute;right:8px;top:6px;width:44px;padding:0;background:none;font-size:22px}
+#line{font-size:clamp(22px,3.3vw,30px);line-height:1.35;font-weight:800}#ro{color:var(--soft);font-size:15px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}.tools:not(:has(>:not([hidden]))){display:none}.tools button{background:var(--sand);font-size:15px;padding:4px 14px}
+#q{font-weight:700;font-size:17px;margin:12px 0 8px}#q:empty{display:none}
+#opts{display:grid;gap:8px}#opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}#opts button{background:#fff;box-shadow:inset 0 0 0 1.5px #a9a898;padding:8px 15px;text-align:left}#opts b{font-weight:700;display:block;font-size:17px}#opts b[lang]{font-size:19px}#opts small{color:var(--soft);font-size:14px}
+#opts button:hover:enabled{background:var(--sand)}#opts .bad{background:#ece6d8;text-decoration:line-through;color:#6b6a66}#opts .yes{background:#dcebe4;box-shadow:inset 0 0 0 2px #2f6b57;color:var(--ink)}
+#slot,#bank{display:flex;flex-wrap:wrap;gap:8px}#slot{min-height:64px;align-items:center;padding:8px;background:var(--sand);border-radius:6px;margin-bottom:10px}#slot span{color:var(--soft)}#slot button,#bank button{background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);padding:5px 14px;text-align:center}#tiles small{display:block;font-size:13px;color:var(--soft)}#tiles b[lang]{font-size:19px;display:block}
+#fb{margin-top:10px;border-radius:6px;padding:9px 14px}#fb.ok{background:#dcebe4;color:#123f33}#fb.no{background:#f8d9cd;color:#6b1f12}
+#nx{margin-top:12px;display:flex;justify-content:flex-end;gap:8px}#nx:not(:has(>:not([hidden]))){display:none}#nx button:disabled{opacity:.5}
+#talk.big{width:min(1040px,calc(100% - 24px));max-height:88%}#talk.big #line{font-size:clamp(28px,5vw,50px)}#talk.big #q{font-size:clamp(20px,2.6vw,28px)}#talk.big #opts b,#talk.big #tiles b{font-size:clamp(19px,2.4vw,27px)}
+#panel{position:fixed;inset:0;background:#1f2a4499;display:grid;place-items:center;padding:calc(14px + var(--t)) 14px calc(14px + var(--b));overflow:hidden}
+#card{background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:8px;padding:22px 22px 20px;width:min(620px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y}
+#card h2{font-size:32px}#card h3{font-size:19px;margin:18px 0 8px}#card p{margin:8px 0}#card nav{display:flex;gap:8px;margin:12px 0}#card nav button{background:var(--sand);padding:4px 16px}#card nav [aria-pressed=true]{background:var(--ink);color:#fff}
+#card ul{list-style:none;margin:0;padding:0}#card li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #d9cba6}#card li b{display:block;font-size:19px;line-height:1.35}#card li small{display:block;color:var(--soft);font-size:14px}#card li .plain{flex:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;position:sticky;bottom:-20px;background:var(--paper);padding:10px 0;margin-bottom:-10px}
+.seal{width:100%;fill:none;stroke:#a89f8a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.65}.seal circle{stroke-dasharray:5 6}.seal.on{stroke:#fff6e4;opacity:1;transform:rotate(-5deg)}.seal.on circle{stroke-dasharray:none}.seal.on circle:first-child{fill:var(--shu);stroke:var(--shu)}.seal.on circle+circle{stroke-width:1.5}
+.book{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;margin-top:6px}.book div{display:flex;flex-direction:column;align-items:center;text-align:center}.book .seal{max-width:108px}.book small{color:var(--soft);font-size:14px;margin-bottom:6px}
+.mini6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;text-align:center}.mini6 small{font-size:13px;display:block;line-height:1.3}
+.won{text-align:center}.won .seal{width:150px;animation:st .45s cubic-bezier(.2,1.5,.5,1)}@keyframes st{from{transform:scale(2.2) rotate(12deg);opacity:0}}.won .next{background:var(--sand);border-radius:6px;padding:10px 14px;text-align:left}
+.set{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin:14px 0}#cls{display:flex;gap:12px;padding:12px 14px;background:var(--sand);border-radius:6px;cursor:pointer}#cls input{width:24px;height:24px;flex:none;accent-color:var(--shu)}
+.pick{display:grid;gap:8px}.pick button{background:#fff;box-shadow:inset 0 0 0 1.5px #a9a898;padding:8px 14px;text-align:left}.pick button:hover{background:var(--sand)}.pick i{font-style:normal;font-weight:700;color:var(--shu);margin-right:8px}.pick small{display:block;color:var(--soft)}
+#area{display:block;width:100%;border-radius:6px}
+#dress{position:fixed;right:calc(16px + var(--r));top:calc(16px + var(--t));bottom:calc(16px + var(--b));width:min(400px,46vw);display:flex;flex-direction:column;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:8px;padding:18px 20px}#dress h2{font-size:28px}#dress p{margin:4px 0 8px;color:var(--soft);font-size:15px}
+#dress .rs{flex:1;overflow-y:auto;touch-action:pan-y;margin:0 -8px;padding:0 8px}#dress .r{padding:8px 0;border-top:1px solid #d9cba6}#dress .r span{display:block;font-size:14px;font-weight:700;margin-bottom:5px}#dress .r div{display:flex;flex-wrap:wrap;gap:8px}#dress .r button{background:#fff;box-shadow:inset 0 0 0 1.5px #a9a898;padding:4px 14px}#dress .r button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+#dress .r .sw,#dress .r .sw[aria-pressed=true]{width:44px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px #0004}#dress .r .sw[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px #0004,0 0 0 2px var(--paper),0 0 0 4.5px var(--ink)}#dress .rs{padding-bottom:6px}#dress .go{display:flex;gap:8px;padding-top:12px}#dress .go .main{flex:1;padding:9px 10px}
+#toast{position:fixed;left:50%;top:calc(96px + var(--t));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:6px;padding:9px 18px;max-width:calc(100% - 32px)}
+#fade{position:fixed;inset:0;background:#1f2a44;opacity:0;pointer-events:none;transition:opacity .36s}#fade.on{opacity:1}
+@media(max-width:600px),(orientation:portrait){#dress{left:10px;right:10px;top:auto;width:auto;height:52%;bottom:calc(10px + var(--b));padding:12px 14px}#dress h2{font-size:22px}#dress p{display:none}#dress .r{display:flex;gap:10px;align-items:center;padding:6px 0}#dress .r span{flex:none;width:4.4em;margin:0}}
+@media(max-width:600px){#title{flex-direction:column;gap:16px;height:100%;justify-content:space-between;padding-bottom:calc(18px + var(--b))}#title h1{font-size:clamp(40px,7.6vh,60px)}#title div{width:100%}
+#hud{flex-direction:column-reverse;align-items:stretch;gap:8px}#hud nav{justify-content:flex-end}#goal{max-width:none}#hud .plain{padding:6px 11px;font-size:15px}#mini{width:98px;height:98px;top:auto;bottom:calc(118px + var(--b));right:18px}#act{left:auto;right:16px;transform:none;bottom:calc(48px + var(--b));padding:11px 18px;font-size:17px}#toast{top:calc(150px + var(--t));width:max-content}
+#talk{padding:12px 15px 14px}#card{padding:18px 16px 16px}#card h2{font-size:27px}.book{gap:14px 8px}.book .plain{padding:5px 8px;font-size:15px}.mini6{grid-template-columns:repeat(3,minmax(0,1fr))}.mini6 .seal{max-width:70px}}
+@media(max-height:480px){#title h1{font-size:44px}#talk{max-height:72%}#mini{width:96px;height:96px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="3D 京都小鎮"></canvas>
+<section id="title"><h1>京都散步帖</h1><div><p id="sub">二月，京都剛下過雪。從車站出發，走過鴨川，沿著世界文化遺產的路線用日語問路、買東西、聽故事，蓋滿六枚御朱印。</p><button class="main" id="start">開始散步</button><small id="ctl"></small></div></section>
+<div id="rot" hidden></div>
+<div id="hud" hidden><div id="goal" role="status"><b id="g1"></b><span id="g2"></span></div><nav><button class="plain" id="jump" hidden>選題練習</button><button class="plain" id="bookb">御朱印帖</button><button class="plain" id="menub">選單</button></nav></div>
+<button id="mini" hidden aria-label="打開地圖"><canvas></canvas></button>
+<div id="joy" hidden aria-hidden="true"><i></i></div><button id="act" class="main" hidden></button>
+<section id="talk" hidden aria-live="polite"><button id="quit" aria-label="離開對話">×</button><div id="who"></div><div id="line" lang="ja"></div><div id="ro"></div><div class="tools"><button id="hear">再聽一次</button><button id="tr">看中文</button><span id="zh" hidden></span></div><div id="q"></div><div id="opts"></div><div id="tiles" hidden><div id="slot"></div><div id="bank"></div></div><div id="fb" hidden></div><div id="nx"><button class="plain" id="reset" hidden>重排</button><button class="main" id="next">繼續</button></div></section>
+<section id="dress" hidden aria-label="選角色"></section>
+<div id="panel" hidden role="dialog" aria-modal="true"><div id="card"></div></div><div id="toast" hidden role="status"></div><div id="fade"></div>
+<script src="js/three.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/people3d.js"></script>
+<script src="js/core.js"></script>
+<script src="js/dress.js"></script>
+<script src="js/town.js"></script>
+<script src="js/heritage.js"></script>
+<script src="js/shops.js"></script>
+<script src="js/people.js"></script>
+<script>boot()</script></body></html>
